@@ -1,0 +1,50 @@
+const LOG_LEVELS = {
+  error: 0,
+  warn: 1,
+  info: 2,
+  debug: 3,
+};
+
+type LogLevel = keyof typeof LOG_LEVELS;
+
+const currentLevel: LogLevel = (process.env.LOG_LEVEL as LogLevel) || 'info';
+
+function formatTimestamp(): string {
+  return new Date().toISOString();
+}
+
+function shouldLog(level: LogLevel): boolean {
+  return LOG_LEVELS[level] <= LOG_LEVELS[currentLevel];
+}
+
+function formatMessage(level: LogLevel, message: string, meta?: Record<string, unknown>): string {
+  const timestamp = formatTimestamp();
+  const metaStr = meta ? ` ${JSON.stringify(meta)}` : '';
+  return `[${timestamp}] [${level.toUpperCase()}] ${message}${metaStr}`;
+}
+
+export const logger = {
+  error(message: string, meta?: Record<string, unknown>): void {
+    if (shouldLog('error')) {
+      console.error(formatMessage('error', message, meta));
+    }
+  },
+
+  warn(message: string, meta?: Record<string, unknown>): void {
+    if (shouldLog('warn')) {
+      console.warn(formatMessage('warn', message, meta));
+    }
+  },
+
+  info(message: string, meta?: Record<string, unknown>): void {
+    if (shouldLog('info')) {
+      console.info(formatMessage('info', message, meta));
+    }
+  },
+
+  debug(message: string, meta?: Record<string, unknown>): void {
+    if (shouldLog('debug')) {
+      console.debug(formatMessage('debug', message, meta));
+    }
+  },
+};
